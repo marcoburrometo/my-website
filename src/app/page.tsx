@@ -1,14 +1,16 @@
 import Image from "next/image";
-import { connection } from "next/server";
-import * as motion from "motion/react-client";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import experiences from "@/data/experiences.json";
-import { footerText, socials } from "@/data/profile";
 import skills from "@/data/skills.json";
-import { MotionProvider } from "@/components/motion-provider";
+import { aboutParagraphs, cvPdfHref, footerText, socials } from "@/data/profile";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AnimeMotionRoot } from "./anime-motion";
+import styles from "./deck.module.css";
 
 type Experience = {
   period: string;
+  role: string;
   description: string;
   place: string;
   link?: string;
@@ -20,198 +22,388 @@ type SkillGroup = {
   items: string[];
 };
 
+type DeckPanelProps = {
+  children: ReactNode;
+  headingLevel?: 1 | 2;
+  id: string;
+  index: number;
+  label: string;
+  title: string;
+};
+
 const typedExperiences = experiences as Experience[];
 const typedSkillGroups = skills as SkillGroup[];
+const panelNavigation = [
+  { id: "profile", label: "Profile" },
+  { id: "experience", label: "Experience" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+];
 
-export default async function Home() {
-  await connection();
-
-  const defaultVariantLoaders = {
-    hypercard: () => import("./varianti/hypercard/page"),
-    "editorial-pop": () => import("./varianti/editorial-pop/page"),
-    "mono-terminal": () => import("./varianti/mono-terminal/page"),
-    antigravity: () => import("./varianti/antigravity/page"),
-    "signal-bloom": () => import("./varianti/signal-bloom/page"),
-    televideo: () => import("./varianti/televideo/page"),
-    animejs: () => import("./varianti/animejs/page"),
-  };
-  const selectedVariant = process.env.DEFAULT_CV_VARIANT ?? "default";
-  const loadSelectedVariant =
-    selectedVariant === "default"
-      ? undefined
-      : defaultVariantLoaders[selectedVariant as keyof typeof defaultVariantLoaders];
-
-  if (loadSelectedVariant) {
-    const { default: SelectedVariant } = await loadSelectedVariant();
-    return <SelectedVariant />;
-  }
-
-  const year = new Date().getFullYear();
-
+function MotionInstrument() {
   return (
-    <div className="relative min-h-screen overflow-x-hidden pb-12">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_15%,rgba(43,255,224,0.2)_0,transparent_35%),radial-gradient(circle_at_85%_20%,rgba(255,42,109,0.22)_0,transparent_38%),radial-gradient(circle_at_50%_80%,rgba(174,255,0,0.18)_0,transparent_40%)]" />
+    <div className={styles.instrument} data-anime-scene="profile" data-anime-visual>
+      <div className={styles.instrumentRotor} data-anime-rotor>
+        <svg aria-hidden="true" className={styles.instrumentSvg} viewBox="0 0 640 640">
+          <circle className={styles.orbitOuter} cx="320" cy="320" r="301" />
+          <circle className={styles.orbitTrack} cx="320" cy="320" r="282" />
+          <circle className={styles.orbitInner} cx="320" cy="320" r="196" />
 
-      <header className="mx-auto flex w-full max-w-6xl items-start justify-between gap-3 px-5 pt-6 sm:items-center md:px-8">
-        <p aria-hidden="true" className="font-display text-lg font-semibold tracking-[0.18em] md:text-xl">
-          MB
-        </p>
-        <ThemeToggle />
-      </header>
-
-      <main className="mx-auto grid w-full max-w-6xl gap-8 px-5 pt-5 md:gap-10 md:px-8 md:pt-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <MotionProvider>
-        <section className="glass-panel flex min-w-0 flex-col gap-8 p-6 md:p-9">
-          <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] sm:tracking-[0.28em] text-(--accent-neon)">
-              Senior Software Engineer · Frontend Architecture
-            </p>
-            <h1
-              aria-label="Marco Burrometo"
-              className="font-display text-3xl leading-[1.02] break-words sm:text-4xl md:text-6xl"
-            >
-              <motion.span
-                aria-hidden="true"
-                animate={{ y: 0 }}
-                className="inline-block"
-                initial={{ y: 10 }}
-                transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
-              >
-                Marco
-              </motion.span>
-              {" "}
-              <motion.span
-                aria-hidden="true"
-                animate={{ y: 0 }}
-                className="inline-block"
-                initial={{ y: 10 }}
-                transition={{ delay: 0.1, duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
-              >
-                Burrometo
-              </motion.span>
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-(--text-soft) md:text-base">
-              I design and develop high-impact interfaces with a strong focus on
-              user experience, performance, and business results.
-            </p>
-          </div>
-
-          <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-(--text-soft)">
-            <p>
-              Software engineer with 14+ years of experience across web and mobile
-              products. Hands-on in React, React Native, TypeScript, and
-              Node.js, with a background in frontend architecture, technical
-              leadership, and full-stack delivery. I work with international
-              teams on products used at scale.
-            </p>
-            <p>
-              Off the clock, I’m playing bass, producing music, collecting vinyl and vintage hi-fi equipment, or sailing
-              and fishing. I’m also a dachshund owner and dad to Gabriele and
-              Camilla.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            {socials.map((social) => (
-              <motion.a
-                className="group rounded-full border border-(--line) bg-(--surface) px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] transition-colors duration-200 hover:border-(--accent-neon) hover:text-(--accent-neon)"
-                data-ga-event="social_click"
-                data-ga-label={social.label}
-                href={social.href}
-                key={social.label}
-                rel="noreferrer"
-                target="_blank"
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                whileFocus={{ y: -2 }}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                {social.label}
-              </motion.a>
-            ))}
-          </div>
-        </section>
-
-        <aside className="min-w-0 space-y-8">
-          <section className="glass-panel p-6 md:p-8">
-            <div className="relative mb-5 aspect-4/3 overflow-hidden rounded-3xl border border-(--line)">
-              <Image
-                alt="Marco Burrometo portrait"
-                className="h-full w-full object-cover"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 420px"
-                src="/media/marco_full.jpg"
+          <g className={styles.ringScene} data-anime-ring="profile">
+            <circle className={styles.orbitTicks} cx="320" cy="320" r="259" />
+            {Array.from({ length: 72 }, (_, tick) => (
+              <line
+                className={tick % 6 === 0 ? styles.tickMajor : styles.tick}
+                key={tick}
+                transform={`rotate(${tick * 5} 320 320)`}
+                x1="320"
+                x2="320"
+                y1={tick % 6 === 0 ? "34" : "42"}
+                y2={tick % 6 === 0 ? "73" : "59"}
               />
-            </div>
-            <p className="text-sm text-(--text-soft)">
-              Northern Italy based. Worldwide mindset. Technology, music, and
-              craftsmanship in every release.
-            </p>
-          </section>
+            ))}
+            <circle className={styles.orbitAccent} cx="320" cy="320" r="224" />
+            {Array.from({ length: 121 }, (_, point) => {
+              const column = point % 11;
+              const row = Math.floor(point / 11);
+              const distance = Math.hypot(column - 5, row - 5);
 
-          <section className="glass-panel p-6 md:p-8">
-            <h2 className="font-display text-2xl">Tech Stack</h2>
-            <div className="mt-5 space-y-5">
-              {typedSkillGroups.map((group) => (
-                <div key={group.category}>
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.1em] sm:tracking-[0.16em] text-(--accent-hot)">
-                    {group.category}
-                  </h3>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <span
-                        className="rounded-full border border-(--line) bg-(--surface-soft) px-3 py-1.5 text-xs"
-                        key={item}
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        </aside>
-        </MotionProvider>
-      </main>
+              if (distance > 5) {
+                return null;
+              }
 
-      <section className="mx-auto mt-8 w-full max-w-6xl px-5 md:px-8">
-        <div className="glass-panel p-6 md:p-8">
-          <h2 className="font-display text-2xl">Experience Timeline</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {typedExperiences.map((exp, index) => (
-              <article
-                className="rounded-2xl border border-(--line) bg-(--surface-soft) p-4"
-                key={`${exp.period}-${index}`}
+              return (
+                <circle
+                  className={styles.orbitDot}
+                  cx={250 + column * 14}
+                  cy={250 + row * 14}
+                  data-anime-dot
+                  key={point}
+                  r={distance < 2.5 ? 2.1 : 1.5}
+                />
+              );
+            })}
+          </g>
+
+          <g className={styles.ringScene} data-anime-ring="experience">
+            <circle className={styles.orbitTicks} cx="320" cy="320" r="259" />
+            <circle className={styles.segmentArc} cx="320" cy="320" r="240" />
+            {Array.from({ length: 14 }, (_, segment) => (
+              <line
+                className={styles.tickMajor}
+                key={segment}
+                transform={`rotate(${(segment * 360) / 14} 320 320)`}
+                x1="320"
+                x2="320"
+                y1="42"
+                y2="66"
+              />
+            ))}
+          </g>
+
+          <g className={styles.ringScene} data-anime-ring="about">
+            <circle className={styles.orbitDotted} cx="320" cy="320" r="259" />
+            <circle className={styles.orbitDotted} cx="320" cy="320" r="222" />
+            <circle className={styles.orbitAccent} cx="320" cy="320" r="240" />
+            {Array.from({ length: 9 }, (_, star) => (
+              <circle
+                className={
+                  star % 3 === 0
+                    ? styles.constellationDotAccent
+                    : styles.constellationDot
+                }
+                cx="320"
+                cy={star % 2 === 0 ? "80" : "110"}
+                key={star}
+                r={star % 3 === 0 ? 7 : 4.5}
+                transform={`rotate(${star * 40 + 12} 320 320)`}
+              />
+            ))}
+          </g>
+
+          <g className={styles.ringScene} data-anime-ring="contact">
+            <circle className={styles.orbitTicks} cx="320" cy="320" r="259" />
+            {Array.from({ length: 4 }, (_, arm) => (
+              <line
+                className={styles.crossLine}
+                key={arm}
+                transform={`rotate(${arm * 90} 320 320)`}
+                x1="320"
+                x2="320"
+                y1="26"
+                y2="138"
+              />
+            ))}
+            {Array.from({ length: 4 }, (_, diag) => (
+              <line
+                className={styles.tick}
+                key={diag}
+                transform={`rotate(${diag * 90 + 45} 320 320)`}
+                x1="320"
+                x2="320"
+                y1="42"
+                y2="70"
+              />
+            ))}
+            <circle className={styles.radarArc} cx="320" cy="320" r="230" />
+          </g>
+        </svg>
+      </div>
+      <div className={styles.instrumentCore}>
+        <figure className={styles.sceneCore} data-anime-core="profile">
+          <span className={styles.portraitCore}>
+            <Image
+              alt="Portrait of Marco Burrometo"
+              className={styles.portrait}
+              fill
+              priority
+              sizes="(max-width: 760px) 25vw, 18vw"
+              src="/media/marco_full.jpg"
+            />
+          </span>
+        </figure>
+        <div aria-hidden="true" className={styles.sceneCore} data-anime-core="experience">
+          <div className={styles.instrumentRole}>
+            <span className={styles.instrumentCompany} data-anime-role-current>
+              {typedExperiences[0].place.replace(/^@\s*/, "")}
+            </span>
+            <span className={styles.instrumentJob} data-anime-job-current>
+              {typedExperiences[0].role}
+            </span>
+          </div>
+        </div>
+        <div aria-hidden="true" className={styles.sceneCore} data-anime-core="about">
+          <div className={styles.cycleWords} data-anime-cycle>
+            {([
+              ["PEOPLE", "FIRST"],
+              ["BASS", "PLAYER"],
+              ["VINYL", "RECORDS"],
+              ["BOAT", "CAPTAIN"],
+              ["DAD", "OF TWO"],
+            ] as const).map(([lead, accent]) => (
+              <div
+                className={styles.instrumentWords}
+                data-anime-cycle-item
+                key={`${lead}-${accent}`}
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--accent-neon)">
-                  {exp.period}
-                </p>
-                <p className="mt-2 text-base font-semibold break-words">{exp.place || "Freelance Projects"}</p>
-                <p className="mt-2 text-sm text-(--text-soft)">{exp.description}</p>
-                <p className="mt-3 text-xs break-words text-(--accent-lime)">{exp.technologies}</p>
-                {exp.link ? (
-                  <a
-                    className="mt-3 inline-flex text-xs font-semibold uppercase tracking-[0.16em] text-(--accent-hot) hover:text-(--accent-neon)"
-                    data-ga-event="project_click"
-                    data-ga-label={exp.place || "Freelance Projects"}
-                    href={exp.link}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Visit
-                  </a>
-                ) : null}
-              </article>
+                <span>{lead}</span>
+                <strong>{accent}</strong>
+              </div>
             ))}
           </div>
         </div>
-      </section>
-
-      <footer className="mx-auto mt-8 w-full max-w-6xl break-words px-5 pb-4 text-center text-xs text-(--text-soft) md:px-8 md:text-sm">
-        {footerText.replace("{year}", String(year))}
-      </footer>
+        <div aria-hidden="true" className={styles.sceneCore} data-anime-core="contact">
+          <div className={styles.instrumentWords}>
+            <span>SAY</span>
+            <strong>
+              HI{" "}
+              <svg viewBox="0 0 24 24">
+                <path d="M4 12h15m-6-6 6 6-6 6" />
+              </svg>
+            </strong>
+          </div>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function DeckPanel({
+  children,
+  headingLevel = 2,
+  id,
+  index,
+  label,
+  title,
+}: DeckPanelProps) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
+
+  return (
+    <section
+      aria-labelledby={`${id}-title`}
+      className={styles.slide}
+      data-anime-slide
+      data-anime-slide-index={index}
+      data-anime-slide-label={label}
+      id={id}
+    >
+      <div className={styles.slideCopy}>
+        <Heading className={styles.slideTitle} data-anime-enter id={`${id}-title`}>
+          {title}
+        </Heading>
+        <div className={styles.slideContent}>{children}</div>
+      </div>
+    </section>
+  );
+}
+
+function ContactActions({ ariaLabel }: { ariaLabel: string }) {
+  return (
+    <nav aria-label={ariaLabel} className={styles.actions} data-anime-enter>
+      {socials.map((social) => {
+        const isExternal = social.href.startsWith("https://");
+
+        return (
+          <a
+            className={
+              social.href.startsWith("mailto:")
+                ? styles.primaryAction
+                : styles.socialAction
+            }
+            data-ga-event="social_click"
+            data-ga-label={social.label}
+            href={social.href}
+            key={social.label}
+            rel={isExternal ? "noreferrer" : undefined}
+            target={isExternal ? "_blank" : undefined}
+          >
+            {social.label}
+          </a>
+        );
+      })}
+      <a className={styles.downloadAction} download="marco-burrometo-cv.pdf" href={cvPdfHref}>
+        Download CV
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M12 4v13m-6-5.5 6 6 6-6M5 21h14" />
+        </svg>
+      </a>
+    </nav>
+  );
+}
+
+export default function Home() {
+  const year = new Date().getFullYear();
+
+  return (
+    <AnimeMotionRoot className={styles.page}>
+      <div aria-hidden="true" className={styles.backdrop}>
+        <div className={`${styles.glowSlot} ${styles.glowCobalt}`}>
+          <div className={styles.glow} />
+        </div>
+        <div className={`${styles.glowSlot} ${styles.glowSignal}`}>
+          <div className={styles.glow} />
+        </div>
+        <div className={`${styles.glowSlot} ${styles.glowAcid}`}>
+          <div className={styles.glow} />
+        </div>
+        <div className={styles.halo} />
+        <div className={styles.vignette} />
+      </div>
+      <header className={styles.masthead}>
+        <Link aria-label="MB, Marco Burrometo home" className={styles.wordmark} href="/">
+          MB
+        </Link>
+        <p className={styles.edition}>ENGINEERING / PORTFOLIO / {year}</p>
+        <ThemeToggle locale="en" />
+      </header>
+
+      <MotionInstrument />
+
+      <main
+        aria-label="CV presentation, one panel at a time"
+        className={styles.deck}
+        data-anime-deck
+        tabIndex={0}
+      >
+        <DeckPanel headingLevel={1} id="profile" index={0} label="PROFILE" title="Marco Burrometo">
+          <p className={styles.role} data-anime-enter>
+            Senior Software Engineer · Frontend Architecture
+          </p>
+          <p className={styles.summary} data-anime-enter>
+            I’m a senior full-stack engineer with a frontend focus, based in
+            Northern Italy. I build web and mobile products with a focus on
+            usability and performance.
+          </p>
+          <ContactActions ariaLabel="Contact and profiles" />
+        </DeckPanel>
+
+        <DeckPanel id="experience" index={1} label="EXPERIENCE" title="Experiences.">
+          <div className={styles.roleList} data-anime-scroller>
+            {typedExperiences.map((experience, roleIndex) => (
+              <article
+                className={styles.roleItem}
+                data-anime-enter
+                key={`${experience.period}-${roleIndex}`}
+              >
+                <p className={styles.period}>{experience.period}</p>
+                <div className={styles.roleDetails}>
+                  <h3>{experience.place || "Freelance Projects"}</h3>
+                  {experience.role !== experience.place && (
+                    <p className={styles.jobTitle} data-anime-job>{experience.role}</p>
+                  )}
+                  <p className={styles.description}>{experience.description}</p>
+                  <p className={styles.technologies}>{experience.technologies}</p>
+                  {experience.link ? (
+                    <a
+                      className={styles.projectLink}
+                      data-ga-event="project_click"
+                      data-ga-label={experience.place || "Freelance Projects"}
+                      href={experience.link}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      Visit project
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </DeckPanel>
+
+        <DeckPanel id="about" index={2} label="ABOUT" title="About me.">
+          <div className={styles.aboutContent} data-anime-scroller>
+            <p className={styles.summary} data-anime-enter>
+              {aboutParagraphs[3]}
+            </p>
+            <p className={styles.summary} data-anime-enter>
+              {aboutParagraphs.slice(4).join(" ")}
+            </p>
+            <div className={styles.skillGroups}>
+              {typedSkillGroups.map((group) => (
+                <section className={styles.skillGroup} data-anime-enter key={group.category}>
+                  <h3>{group.category}</h3>
+                  <ul>
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </div>
+        </DeckPanel>
+
+        <DeckPanel id="contact" index={3} label="CONTACT" title="Get in touch.">
+          <p className={styles.summary} data-anime-enter>
+            I’m available for product work and collaborations.
+          </p>
+          <ContactActions ariaLabel="Contact Marco" />
+          <footer className={styles.footer} data-anime-enter>
+            <p>{footerText.replace("{year}", String(year))}</p>
+          </footer>
+        </DeckPanel>
+      </main>
+
+      <nav aria-label="CV panel navigation" className={styles.deckNavigation}>
+        <p className={styles.panelCounter}>
+          <span data-anime-current-panel>01</span>
+          <span aria-hidden="true"> / {String(panelNavigation.length).padStart(2, "0")}</span>
+        </p>
+        <div className={styles.panelMarks}>
+          {panelNavigation.map((panel, index) => (
+            <a
+              aria-current={index === 0 ? "location" : undefined}
+              aria-label={`Go to ${panel.label}`}
+              className={styles.panelMark}
+              data-anime-nav
+              href={`#${panel.id}`}
+              key={panel.id}
+            />
+          ))}
+        </div>
+        <span className={styles.navigationHint}>SCROLL TO EXPLORE</span>
+      </nav>
+    </AnimeMotionRoot>
   );
 }

@@ -16,7 +16,7 @@ Present Marco's profile, skills, work experience, and projects so visitors can u
 
 ## Positioning
 
-The site presents the same professional profile through seven distinct CV design variants: Hypercard Neon, Editorial Pop, Mono Terminal, Antigravity Particles, Signal Bloom, Televideo, and Anime.js Kinetic Editorial. The visual directions can differ, while factual CV content and supporting assets remain consistent.
+The site presents Marco's professional profile through a single "Anime.js Kinetic Editorial" design: a scroll-snap deck of four full-screen chapters (Profile, Experience, About, Contact) driven by a persistent orbital motion instrument.
 
 ## Operating Context
 
@@ -24,10 +24,9 @@ Visitors arrive on the public website, review the profile and career history, fo
 
 ## Capabilities and Constraints
 
-- The site is a web CV and portfolio built with Next.js, React, TypeScript, and Tailwind CSS.
-- The seven variants are available at `/varianti/hypercard`, `/varianti/editorial-pop`, `/varianti/mono-terminal`, `/varianti/antigravity`, `/varianti/signal-bloom`, `/varianti/televideo`, and `/varianti/animejs`; `/varianti` lists them.
-- `DEFAULT_CV_VARIANT` can select a supported variant for `/`. Set it to `default` (or leave it unset) to show the standard homepage.
-- Variants share factual profile, skills, experience, social links, portrait assets, and the downloadable CV. Keep these facts consistent across variants; preserve each variant as a distinct design direction.
+- The site is a web CV and portfolio built with Next.js, React, TypeScript, Tailwind CSS, and Anime.js.
+- The CV lives at `/` as a kinetic deck of four chapters; content stays available without JavaScript and respects reduced-motion preferences.
+- The site exposes factual profile, skills, experience, social links, portrait assets, and the downloadable CV. Keep these facts consistent when changing the site.
 - Visitors can switch between light and dark themes.
 - Optional Google Analytics stays disabled unless a visitor grants consent; visitors can change their choice later.
 - The public-facing site content is primarily in English.
@@ -50,4 +49,3 @@ Visitors arrive on the public website, review the profile and career history, fo
 - Make Marco's professional profile and experience easy to understand.
 - Keep career, skills, project, and contact information accurate.
 - Make it straightforward to explore projects, download the CV, and get in touch.
-- Preserve five distinct design variants while keeping their shared factual content aligned.

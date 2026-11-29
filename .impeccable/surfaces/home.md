@@ -1,6 +1,6 @@
-# Anime.js variant
+# Home (Anime.js kinetic CV)
 
-Scope: `/varianti/animejs`; Persuade.
+Scope: `/`; Persuade.
 Audience: recruiters and clients assessing Marco's full-stack experience and frontend focus.
 Job: understand his profile, inspect verified experience and skills, then contact him or download the CV.
 Constraints: preserve shared CV facts, keep content available without JavaScript, and respect reduced-motion preferences.
